@@ -1,0 +1,323 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ================================
+   CSS Custom Properties (Tokens)
+   ================================ */
+:root {
+  /* Base Colors */
+  --color-base: #070A10;
+  --color-base-50: #0A0E16;
+  --color-base-100: #0D121C;
+  --color-base-200: #121822;
+  --color-base-300: #1A2030;
+  --color-base-400: #242C3E;
+
+  /* Accent */
+  --color-accent: #3B82F6;
+  --color-accent-dim: #2563EB;
+  --color-accent-bright: #60A5FA;
+  --color-accent-glow: rgba(59, 130, 246, 0.15);
+  --color-accent-glow-strong: rgba(59, 130, 246, 0.25);
+
+  /* Text */
+  --color-text-primary: #F8FAFC;
+  --color-text-secondary: #94A3B8;
+  --color-text-muted: #64748B;
+
+  /* Borders */
+  --color-border: rgba(255, 255, 255, 0.08);
+  --color-border-hover: rgba(255, 255, 255, 0.12);
+  --color-border-subtle: rgba(255, 255, 255, 0.06);
+
+  /* Spacing */
+  --section-padding-mobile: 3.5rem;
+  --section-padding-tablet: 4.5rem;
+  --section-padding-desktop: 6rem;
+
+  /* Timing */
+  --duration-micro: 150ms;
+  --duration-standard: 300ms;
+  --duration-emphasis: 500ms;
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ================================
+   Base Styles
+   ================================ */
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-base text-text-primary antialiased;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+
+  ::selection {
+    @apply bg-accent/30 text-white;
+  }
+
+  /* Focus visible for keyboard users */
+  :focus-visible {
+    @apply outline-none ring-2 ring-accent ring-offset-2 ring-offset-base;
+  }
+
+  /* Remove focus styles for mouse users */
+  :focus:not(:focus-visible) {
+    @apply outline-none ring-0;
+  }
+}
+
+/* ================================
+   Component Layer
+   ================================ */
+@layer components {
+  /* Section spacing */
+  .section {
+    @apply py-14 md:py-18 lg:py-24;
+  }
+
+  .section-compact {
+    @apply py-10 md:py-14 lg:py-18;
+  }
+
+  /* Container sizes */
+  .container-default {
+    @apply mx-auto max-w-container px-6 md:px-8;
+  }
+
+  .container-wide {
+    @apply mx-auto max-w-container-wide px-6 md:px-8;
+  }
+
+  .container-narrow {
+    @apply mx-auto max-w-container-narrow px-6 md:px-8;
+  }
+
+  /* Card styles */
+  .card {
+    @apply rounded-2xl bg-base-100 border border-border;
+  }
+
+  .card-interactive {
+    @apply card transition-all duration-300 ease-smooth
+           hover:border-border-hover hover:shadow-card-hover;
+  }
+
+  /* Gradient text */
+  .text-gradient {
+    @apply bg-gradient-to-r from-white to-text-secondary
+           bg-clip-text text-transparent;
+  }
+
+  .text-gradient-accent {
+    @apply bg-gradient-to-r from-accent-bright to-accent
+           bg-clip-text text-transparent;
+  }
+
+  /* Label/tag styles (Space Mono) */
+  .label {
+    @apply font-mono text-xs uppercase tracking-wider;
+  }
+
+  /* Focus ring utility */
+  .focus-ring {
+    @apply focus:outline-none focus-visible:ring-2
+           focus-visible:ring-accent focus-visible:ring-offset-2
+           focus-visible:ring-offset-base;
+  }
+
+  /* Skip to main content link */
+  .skip-link {
+    @apply sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4
+           focus:z-50 focus:px-4 focus:py-2 focus:bg-accent focus:text-white
+           focus:rounded-lg;
+  }
+
+  /* Glow effects */
+  .glow-accent {
+    @apply relative;
+  }
+
+  .glow-accent::before {
+    content: '';
+    @apply absolute inset-0 bg-accent-glow blur-3xl rounded-full -z-10 scale-150;
+  }
+}
+
+/* ================================
+   Utility Layer
+   ================================ */
+@layer utilities {
+  /* Text balance for headings */
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  /* Hide scrollbar */
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Prose max-width */
+  .max-w-prose {
+    max-width: 65ch;
+  }
+
+  /* Noise texture overlay */
+  .noise-overlay {
+    position: relative;
+  }
+
+  .noise-overlay::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    opacity: 0.03;
+    pointer-events: none;
+    z-index: 1;
+  }
+}
+
+/* ================================
+   Reduced Motion
+   ================================ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .nebula-gradient {
+    animation: none !important;
+  }
+}
+
+/* ================================
+   Nebula Background Styles
+   ================================ */
+.nebula-container {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: -20;
+}
+
+.nebula-gradient {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.4;
+}
+
+.nebula-gradient-1 {
+  width: 60vw;
+  height: 60vw;
+  max-width: 800px;
+  max-height: 800px;
+  top: -20%;
+  left: -10%;
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.3) 0%, transparent 70%);
+  animation: nebula-drift 30s ease-in-out infinite;
+}
+
+.nebula-gradient-2 {
+  width: 50vw;
+  height: 50vw;
+  max-width: 700px;
+  max-height: 700px;
+  bottom: -10%;
+  right: -10%;
+  background: radial-gradient(circle, rgba(139, 92, 246, 0.25) 0%, transparent 70%);
+  animation: nebula-drift-alt 25s ease-in-out infinite;
+}
+
+.nebula-gradient-3 {
+  width: 40vw;
+  height: 40vw;
+  max-width: 500px;
+  max-height: 500px;
+  top: 40%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: radial-gradient(circle, rgba(6, 182, 212, 0.2) 0%, transparent 70%);
+  animation: nebula-drift 35s ease-in-out infinite reverse;
+}
+
+/* Vignette overlay for readability */
+.vignette-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -15;
+  background:
+    radial-gradient(ellipse at center, transparent 0%, var(--color-base) 70%),
+    linear-gradient(to bottom, var(--color-base) 0%, transparent 15%, transparent 85%, var(--color-base) 100%);
+}
+
+/* ================================
+   Keyframe Animations
+   ================================ */
+@keyframes nebula-drift {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  25% { transform: translate(-5%, 3%) scale(1.05); }
+  50% { transform: translate(3%, -2%) scale(0.98); }
+  75% { transform: translate(-2%, -4%) scale(1.02); }
+}
+
+@keyframes nebula-drift-alt {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(4%, -3%) scale(1.03); }
+  66% { transform: translate(-3%, 2%) scale(0.97); }
+}
+
+/* ================================
+   Accordion Animations (Radix UI)
+   ================================ */
+@keyframes accordion-down {
+  from {
+    height: 0;
+    opacity: 0;
+  }
+  to {
+    height: var(--radix-accordion-content-height);
+    opacity: 1;
+  }
+}
+
+@keyframes accordion-up {
+  from {
+    height: var(--radix-accordion-content-height);
+    opacity: 1;
+  }
+  to {
+    height: 0;
+    opacity: 0;
+  }
+}
+
+.animate-accordion-down {
+  animation: accordion-down 0.2s ease-out;
+}
+
+.animate-accordion-up {
+  animation: accordion-up 0.2s ease-out;
+}
