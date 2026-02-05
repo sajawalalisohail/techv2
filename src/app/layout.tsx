@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { Inter, Space_Mono } from 'next/font/google'
 import { Providers } from '@/providers'
+import { IntroOverlay } from '@/components/layout'
 import './globals.css'
 
 // Font configurations

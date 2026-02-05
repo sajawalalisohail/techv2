@@ -8,6 +8,7 @@ interface ConnectionLinesProps {
   nodeCount?: number
   mouseX?: number
   mouseY?: number
+  opacity?: number
 }
 
 // Max 100 connections, distance threshold 2.5 units
@@ -17,9 +18,10 @@ const DISTANCE_THRESHOLD = 2.5
 /**
  * Connection lines using LineSegments with LineBasicMaterial
  */
-export function ConnectionLines({ nodeCount = 40, mouseX = 0, mouseY = 0 }: ConnectionLinesProps) {
+export function ConnectionLines({ nodeCount = 40, mouseX = 0, mouseY = 0, opacity = 0.12 }: ConnectionLinesProps) {
   const linesRef = useRef<THREE.LineSegments>(null)
   const geometryRef = useRef<THREE.BufferGeometry>(null)
+  const materialRef = useRef<THREE.LineBasicMaterial>(null)
 
   const safeCount = Math.min(60, Math.max(10, nodeCount))
 
@@ -139,6 +141,11 @@ export function ConnectionLines({ nodeCount = 40, mouseX = 0, mouseY = 0 }: Conn
     // Mouse parallax (same as nodes - 0.5x)
     linesRef.current.position.x += (mouseX * 0.5 - linesRef.current.position.x) * 0.03
     linesRef.current.position.y += (mouseY * 0.5 - linesRef.current.position.y) * 0.03
+
+    // Smooth opacity transitions
+    if (materialRef.current) {
+      materialRef.current.opacity += (opacity - materialRef.current.opacity) * 0.05
+    }
   })
 
   if (connectionCount === 0) return null
@@ -154,9 +161,10 @@ export function ConnectionLines({ nodeCount = 40, mouseX = 0, mouseY = 0 }: Conn
         />
       </bufferGeometry>
       <lineBasicMaterial
+        ref={materialRef}
         color="#3B82F6"
         transparent={true}
-        opacity={0.12}
+        opacity={opacity}
         depthWrite={false}
       />
     </lineSegments>

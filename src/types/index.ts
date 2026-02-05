@@ -98,6 +98,12 @@ export interface SocialLink {
 }
 
 // ================================
+// Scene Mode Types
+// ================================
+
+export type SceneMode = 'DEFAULT' | 'FOCUS_MODE' | 'INTRO'
+
+// ================================
 // Background State Types
 // ================================
 
@@ -106,11 +112,21 @@ export interface BackgroundState {
   current: SectionMood
   target: SectionMood
   transitionProgress: number
+  // New: Scene mode for special effects
+  sceneMode: SceneMode
+  introComplete: boolean
+  cameraZ: number
+  targetCameraZ: number
+  starfieldOpacity: number
+  networkLineOpacity: number
 }
 
 export interface BackgroundActions {
   setActiveSection: (section: SectionId) => void
   tick: (delta: number) => void
+  // New: Mode controls
+  setSceneMode: (mode: SceneMode) => void
+  setIntroComplete: () => void
 }
 
 export type BackgroundStore = BackgroundState & BackgroundActions

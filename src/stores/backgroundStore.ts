@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import type { SectionId, SectionMood, BackgroundStore } from '@/types'
+import type { SectionId, SectionMood, BackgroundStore, SceneMode } from '@/types'
 import { lerp } from '@/lib/utils'
 
 // Section mood definitions - how the background should look for each section
@@ -78,6 +78,25 @@ export const SECTION_MOODS: Record<SectionId, SectionMood> = {
   },
 }
 
+// Scene mode opacity configurations
+const SCENE_MODE_CONFIG: Record<SceneMode, { starfieldOpacity: number; networkLineOpacity: number; cameraZ: number }> = {
+  INTRO: {
+    starfieldOpacity: 0.3,
+    networkLineOpacity: 0.12,
+    cameraZ: 5,
+  },
+  DEFAULT: {
+    starfieldOpacity: 0.6,
+    networkLineOpacity: 0.12,
+    cameraZ: 8,
+  },
+  FOCUS_MODE: {
+    starfieldOpacity: 0.3,
+    networkLineOpacity: 0.4,
+    cameraZ: 8,
+  },
+}
+
 // Lerp factor for smooth transitions (lower = smoother)
 const LERP_FACTOR = 0.05
 
@@ -109,13 +128,20 @@ function moodsEqual(a: SectionMood, b: SectionMood, threshold = 0.01): boolean {
 
 /**
  * Zustand store for background state
- * Handles section-driven parameter morphing
+ * Handles section-driven parameter morphing and scene modes
  */
 export const useBackgroundStore = create<BackgroundStore>((set, get) => ({
   activeSection: 'hero',
   current: { ...SECTION_MOODS.hero },
   target: { ...SECTION_MOODS.hero },
   transitionProgress: 1,
+  // Scene mode state
+  sceneMode: 'INTRO' as SceneMode,
+  introComplete: false,
+  cameraZ: SCENE_MODE_CONFIG.INTRO.cameraZ,
+  targetCameraZ: SCENE_MODE_CONFIG.DEFAULT.cameraZ,
+  starfieldOpacity: SCENE_MODE_CONFIG.INTRO.starfieldOpacity,
+  networkLineOpacity: SCENE_MODE_CONFIG.INTRO.networkLineOpacity,
 
   setActiveSection: (section: SectionId) => {
     const newTarget = SECTION_MOODS[section]
@@ -126,10 +152,38 @@ export const useBackgroundStore = create<BackgroundStore>((set, get) => ({
     })
   },
 
+  setSceneMode: (mode: SceneMode) => {
+    const config = SCENE_MODE_CONFIG[mode]
+    set({
+      sceneMode: mode,
+      targetCameraZ: config.cameraZ,
+      starfieldOpacity: config.starfieldOpacity,
+      networkLineOpacity: config.networkLineOpacity,
+    })
+  },
+
+  setIntroComplete: () => {
+    const config = SCENE_MODE_CONFIG.DEFAULT
+    set({
+      introComplete: true,
+      sceneMode: 'DEFAULT',
+      targetCameraZ: config.cameraZ,
+      starfieldOpacity: config.starfieldOpacity,
+      networkLineOpacity: config.networkLineOpacity,
+    })
+  },
+
   tick: (delta: number) => {
     const state = get()
 
-    // Skip if already at target
+    // Lerp camera Z position
+    if (Math.abs(state.cameraZ - state.targetCameraZ) > 0.01) {
+      set({
+        cameraZ: lerp(state.cameraZ, state.targetCameraZ, LERP_FACTOR * delta * 60),
+      })
+    }
+
+    // Skip mood lerp if already at target
     if (moodsEqual(state.current, state.target)) {
       if (state.transitionProgress !== 1) {
         set({ transitionProgress: 1 })

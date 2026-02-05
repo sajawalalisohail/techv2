@@ -8,13 +8,15 @@ interface StarfieldProps {
   count?: number
   mouseX?: number
   mouseY?: number
+  opacity?: number
 }
 
 /**
  * Starfield using THREE.Points with soft glowing particles
  */
-export function Starfield({ count = 800, mouseX = 0, mouseY = 0 }: StarfieldProps) {
+export function Starfield({ count = 800, mouseX = 0, mouseY = 0, opacity = 0.6 }: StarfieldProps) {
   const pointsRef = useRef<THREE.Points>(null)
+  const materialRef = useRef<THREE.PointsMaterial>(null)
 
   // Generate star positions
   const positions = useMemo(() => {
@@ -30,7 +32,7 @@ export function Starfield({ count = 800, mouseX = 0, mouseY = 0 }: StarfieldProp
     return pos
   }, [count])
 
-  // Animation: slow rotation + mouse parallax (0.2x)
+  // Animation: slow rotation + mouse parallax (0.2x) + dynamic opacity
   useFrame((state) => {
     if (!pointsRef.current) return
 
@@ -41,6 +43,11 @@ export function Starfield({ count = 800, mouseX = 0, mouseY = 0 }: StarfieldProp
     // Mouse parallax (starfield moves less - 0.2x for depth)
     pointsRef.current.position.x += (mouseX * 0.2 - pointsRef.current.position.x) * 0.02
     pointsRef.current.position.y += (mouseY * 0.2 - pointsRef.current.position.y) * 0.02
+
+    // Smooth opacity transitions
+    if (materialRef.current) {
+      materialRef.current.opacity += (opacity - materialRef.current.opacity) * 0.05
+    }
   })
 
   return (
@@ -54,10 +61,11 @@ export function Starfield({ count = 800, mouseX = 0, mouseY = 0 }: StarfieldProp
         />
       </bufferGeometry>
       <pointsMaterial
+        ref={materialRef}
         size={0.05}
         sizeAttenuation={true}
         transparent={true}
-        opacity={0.6}
+        opacity={opacity}
         color="#ffffff"
         blending={THREE.AdditiveBlending}
         depthWrite={false}
