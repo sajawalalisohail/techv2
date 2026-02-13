@@ -65,6 +65,7 @@ export default function RootLayout({
           Skip to main content
         </a>
 
+        <IntroOverlay />
         <Providers>{children}</Providers>
       </body>
     </html>

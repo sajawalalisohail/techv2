@@ -13,19 +13,34 @@ import { useBackgroundStore } from '@/stores/backgroundStore'
  * - Unmounts after animation completes
  */
 export function IntroOverlay() {
+  const introComplete = useBackgroundStore((state) => state.introComplete)
+  const setIntroComplete = useBackgroundStore((state) => state.setIntroComplete)
+
+  // Initialize visibility based on store state to prevent re-running
+  const [isVisible, setIsVisible] = useState(!introComplete)
+
   const overlayRef = useRef<HTMLDivElement>(null)
   const logoRef = useRef<HTMLDivElement>(null)
   const taglineRef = useRef<HTMLDivElement>(null)
-  const [isVisible, setIsVisible] = useState(true)
   const prefersReducedMotion = useReducedMotion()
-  const setIntroComplete = useBackgroundStore((state) => state.setIntroComplete)
 
   useEffect(() => {
+    // If already complete or not visible, do nothing
+    if (introComplete || !isVisible) return
+
     // Prevent scrolling during intro
     document.body.style.overflow = 'hidden'
 
+    // Safety timeout: Ensure overlay is removed even if animation fails
+    const safetyTimer = setTimeout(() => {
+      document.body.style.overflow = 'auto'
+      setIntroComplete()
+      setIsVisible(false)
+    }, 4000)
+
     // Skip animation if reduced motion is preferred
     if (prefersReducedMotion) {
+      clearTimeout(safetyTimer) // Clear timer if we handle it immediately
       document.body.style.overflow = 'auto'
       setIntroComplete()
       setIsVisible(false)
@@ -35,6 +50,7 @@ export function IntroOverlay() {
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({
         onComplete: () => {
+          clearTimeout(safetyTimer) // Clear safety timer on success
           document.body.style.overflow = 'auto'
           setIntroComplete()
           setIsVisible(false)
@@ -85,9 +101,10 @@ export function IntroOverlay() {
 
     return () => {
       ctx.revert()
+      clearTimeout(safetyTimer)
       document.body.style.overflow = 'auto'
     }
-  }, [prefersReducedMotion, setIntroComplete])
+  }, [prefersReducedMotion, setIntroComplete, introComplete, isVisible])
 
   // Don't render if animation is complete
   if (!isVisible) return null

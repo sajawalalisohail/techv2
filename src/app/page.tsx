@@ -6,7 +6,7 @@ import {
   TrustBar,
   Services,
   HowWeWork,
-  SelectedWork,
+  HorizontalScroll,
   EngineeringCredibility,
   FAQ,
   FinalCTA,
@@ -32,7 +32,7 @@ export default function HomePage() {
         <TrustBar />
         <Services />
         <HowWeWork />
-        <SelectedWork />
+        <HorizontalScroll />
         <EngineeringCredibility />
         <FAQ />
         <FinalCTA />

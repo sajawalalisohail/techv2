@@ -99,24 +99,25 @@ export function HorizontalScroll() {
     if (!triggerRef.current || !trackRef.current) return
 
     const ctx = gsap.context(() => {
-      // Main horizontal scroll animation
+      // Create horizontal scroll animation using GSAP tween
+      const horizontalTween = gsap.to(trackRef.current, {
+        x: '-66%',
+        ease: 'none',
+      })
+
+      // Main horizontal scroll ScrollTrigger
       const scrollTrigger = ScrollTrigger.create({
         trigger: triggerRef.current,
         start: 'top top',
         end: '+=400%',
         pin: true,
         scrub: 1,
+        animation: horizontalTween,
         onEnter: () => setSceneMode('FOCUS_MODE'),
         onLeave: () => setSceneMode('DEFAULT'),
         onEnterBack: () => setSceneMode('FOCUS_MODE'),
         onLeaveBack: () => setSceneMode('DEFAULT'),
         onUpdate: (self) => {
-          if (trackRef.current) {
-            // Translate from 0% to -66% (to show all 4 cards)
-            const progress = self.progress
-            trackRef.current.style.transform = `translate3d(${-progress * 66}%, 0, 0)`
-          }
-
           // Parallax for images inside cards
           imageRefs.current.forEach((img, index) => {
             if (img) {
@@ -140,7 +141,7 @@ export function HorizontalScroll() {
               duration: 0.5,
               scrollTrigger: {
                 trigger: card,
-                containerAnimation: scrollTrigger,
+                containerAnimation: horizontalTween,
                 start: 'left center',
                 end: 'center center',
                 scrub: true,
@@ -152,6 +153,7 @@ export function HorizontalScroll() {
 
       return () => {
         scrollTrigger.kill()
+        horizontalTween.kill()
       }
     })
 
